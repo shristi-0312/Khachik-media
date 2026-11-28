@@ -124,7 +124,11 @@ export function Loader({ onDone }: Props) {
         badge.style.width = `${WIDTH_END}px`
         // Badge stays put + on top. Only the red shutter moves.
         shutterRef.current?.classList.add(styles.exiting)
-        exitTimer = window.setTimeout(() => onDoneRef.current(), EXIT_MS)
+        window.dispatchEvent(new CustomEvent('km-loader-done'))
+        exitTimer = window.setTimeout(() => {
+          onDoneRef.current()
+          window.dispatchEvent(new CustomEvent('km-loader-done'))
+        }, EXIT_MS)
         return
       }
 

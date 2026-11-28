@@ -49,7 +49,11 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | 'timeout'>
   })
 }
 
-function bindVideoProgress(video: HTMLVideoElement, onProgress: ProgressCb): Promise<void> {
+function bindVideoProgress(
+  video: HTMLVideoElement,
+  onProgress: ProgressCb,
+  keepPlaying = false,
+): Promise<void> {
   return new Promise((resolve) => {
     let settled = false
     const finish = () => {
@@ -87,7 +91,11 @@ function bindVideoProgress(video: HTMLVideoElement, onProgress: ProgressCb): Pro
     video.addEventListener('canplaythrough', finish)
     video.addEventListener('error', () => finish())
     report()
-    void video.play().then(() => video.pause()).catch(() => {})
+    if (keepPlaying) {
+      void video.play().catch(() => {})
+    } else {
+      void video.play().then(() => video.pause()).catch(() => {})
+    }
   })
 }
 
@@ -97,8 +105,9 @@ function preloadVideo(url: string, onProgress: ProgressCb): Promise<void> {
     const existing = document.querySelector<HTMLVideoElement>('[data-boot-video="hero"]')
     if (existing) {
       existing.preload = 'auto'
+      existing.muted = true
       void existing.play().catch(() => {})
-      return bindVideoProgress(existing, onProgress)
+      return bindVideoProgress(existing, onProgress, true)
     }
   }
 

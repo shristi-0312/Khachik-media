@@ -24,15 +24,27 @@ export function HomePage() {
   useEffect(() => {
     const video = heroRef.current
     if (!video) return
+    video.muted = true
     const tryPlay = () => {
-      void video.play().catch(() => {})
+      if (video.paused) {
+        void video.play().catch(() => {})
+      }
     }
     tryPlay()
     video.addEventListener('canplay', tryPlay)
     video.addEventListener('loadeddata', tryPlay)
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tryPlay()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('km-loader-done', tryPlay)
     return () => {
       video.removeEventListener('canplay', tryPlay)
       video.removeEventListener('loadeddata', tryPlay)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('km-loader-done', tryPlay)
     }
   }, [])
 
