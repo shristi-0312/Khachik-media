@@ -155,12 +155,22 @@ const mediaCache = new Map<string, { at: number; data: ApiMediaItem[] }>()
 const mediaInflight = new Map<string, Promise<ApiMediaItem[]>>()
 const MEDIA_CACHE_TTL_MS = 5 * 60 * 1000
 
+type FetchMediaOptions = {
+  /** Skip TTL and hit the network so new admin uploads show up immediately. */
+  bypassCache?: boolean
+}
+
 /** Shared media fetch — dedupes in-flight requests and keeps a short TTL so route revisits paint immediately. */
-export async function fetchMedia(section?: MediaSectionId): Promise<ApiMediaItem[]> {
+export async function fetchMedia(
+  section?: MediaSectionId,
+  options: FetchMediaOptions = {},
+): Promise<ApiMediaItem[]> {
   if (!API_URL) return []
   const key = section ?? '__all__'
-  const hit = mediaCache.get(key)
-  if (hit && Date.now() - hit.at < MEDIA_CACHE_TTL_MS) return hit.data
+  if (!options.bypassCache) {
+    const hit = mediaCache.get(key)
+    if (hit && Date.now() - hit.at < MEDIA_CACHE_TTL_MS) return hit.data
+  }
 
   const pending = mediaInflight.get(key)
   if (pending) return pending

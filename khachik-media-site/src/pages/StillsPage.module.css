@@ -82,15 +82,6 @@
   min-height: 0;
 }
 
-.tile.wide {
-  grid-column: span 2;
-  aspect-ratio: 701 / 460;
-}
-
-.tile.tall {
-  aspect-ratio: 345 / 460;
-}
-
 .tile picture {
   position: absolute;
   inset: 0;
@@ -135,10 +126,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .tile.wide {
-    grid-column: span 2;
-  }
-
   .introRow {
     flex-direction: column;
     gap: 20px;
@@ -155,10 +142,7 @@
     grid-template-columns: 1fr;
   }
 
-  .tile,
-  .tile.wide,
-  .tile.tall {
-    grid-column: span 1;
+  .tile {
     aspect-ratio: 4 / 5;
   }
 }
