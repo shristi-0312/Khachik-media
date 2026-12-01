@@ -140,10 +140,11 @@
   gap: 12px;
 }
 
+.mediaRed,
 .mediaTile {
   position: relative;
   aspect-ratio: 701 / 394;
-  background: #000;
+  background: var(--color-red);
   overflow: hidden;
   border: none;
   padding: 0;

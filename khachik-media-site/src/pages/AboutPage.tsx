@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { apiConfigured, fetchMedia, mediaToProject, type ApiMediaItem } from '../api/client'
 import { Artboard } from '../components/Artboard'
 import { ContactStrip } from '../components/ContactStrip'
 import { Footer } from '../components/Footer'
@@ -17,13 +16,10 @@ import {
   type Project,
 } from '../data/content'
 import { useBasePath } from '../hooks/useBasePath'
-import { ResponsiveStill } from '../components/ResponsiveStill'
-import { VideoCover } from '../components/VideoCover'
-import { HERO_CDN_URL, HERO_POSTER_URL, videoPosterUrl } from '../media/cdn'
 import styles from './AboutPage.module.css'
 
 const WORK_COVERS = ['/media/hq/h1.mp4', '/media/hq/h2.mp4'] as const
-/** Figma about media band — keep the 2×3 grid even before uploads land. */
+/** Figma about media band — red placeholders only for now. */
 const FEATURED_SLOTS = 6
 
 type ActiveVideo = {
@@ -43,103 +39,16 @@ function resolveVideoUrl(project: Project, index: number): string {
   return WORK_COVERS[index % WORK_COVERS.length]!
 }
 
-function FeaturedTile({
-  item,
-  onOpenVideo,
-}: {
-  item: ApiMediaItem | null
-  onOpenVideo: (item: ApiMediaItem) => void
-}) {
-  // Empty slot: same home reel (poster idle) so the Figma grid never collapses to red/blank.
-  if (!item) {
-    return (
-      <div className={styles.mediaTile} aria-hidden="true">
-        <VideoCover
-          videoUrl={HERO_CDN_URL}
-          posterUrl={HERO_POSTER_URL}
-          className={styles.mediaAsset}
-          playing={false}
-        />
-      </div>
-    )
-  }
-
-  const isVideo = item.mediaType === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(item.url)
-
-  if (isVideo) {
-    const poster = item.posterUrl || videoPosterUrl(item.url) || undefined
-    return (
-      <button
-        type="button"
-        className={styles.mediaTile}
-        onClick={() => onOpenVideo(item)}
-        aria-label={item.title ? `Play ${item.title}` : 'Play video'}
-      >
-        {/* Poster-first; VideoCover falls back to a metadata frame if poster 403/404s. */}
-        <VideoCover
-          videoUrl={item.url}
-          posterUrl={poster}
-          className={styles.mediaAsset}
-          playing={false}
-        />
-        <div className={styles.play}>
-          <img src="/assets/play.svg" alt="" width={22} height={24} />
-        </div>
-      </button>
-    )
-  }
-
-  return (
-    <div className={styles.mediaTile}>
-      <ResponsiveStill
-        url={item.url}
-        thumbUrl={item.thumbUrl}
-        srcset={item.srcset}
-        alt={item.title || ''}
-        className={styles.mediaAsset}
-        sizes="(max-width: 719px) 100vw, 50vw"
-        loading="lazy"
-      />
-    </div>
-  )
-}
-
 export function AboutPage() {
   const base = useBasePath()
   const { projects } = useProjects()
   const [active, setActive] = useState<ActiveVideo | null>(null)
-  const [featured, setFeatured] = useState<ApiMediaItem[]>([])
-
-  useEffect(() => {
-    if (!apiConfigured()) return
-    let cancelled = false
-    void (async () => {
-      try {
-        const items = await fetchMedia('about')
-        if (!cancelled) {
-          setFeatured(items.filter((i) => i.published !== false && Boolean(i.url)))
-        }
-      } catch {
-        if (!cancelled) setFeatured([])
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   const work = projects.slice(0, 2).map((project, i) => ({
     ...project,
     coverUrl: project.coverUrl ?? WORK_COVERS[i] ?? WORK_COVERS[0],
     coverType: project.coverUrl ? project.coverType : ('video' as const),
   }))
-
-  function openFeaturedVideo(item: ApiMediaItem) {
-    setActive({
-      project: mediaToProject(item),
-      videoUrl: item.url,
-    })
-  }
 
   return (
     <Artboard>
@@ -170,15 +79,8 @@ export function AboutPage() {
         </section>
 
         <section className={styles.mediaGrid} aria-label="Featured media">
-          {(featured.length > FEATURED_SLOTS
-            ? featured
-            : Array.from({ length: FEATURED_SLOTS }, (_, i) => featured[i] ?? null)
-          ).map((item, i) => (
-            <FeaturedTile
-              key={item?.id ?? `slot-${i}`}
-              item={item}
-              onOpenVideo={openFeaturedVideo}
-            />
+          {Array.from({ length: FEATURED_SLOTS }, (_, i) => (
+            <div key={`slot-${i}`} className={styles.mediaRed} aria-hidden="true" />
           ))}
         </section>
 
