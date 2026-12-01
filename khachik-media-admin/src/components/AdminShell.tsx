@@ -6,6 +6,10 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
     title: 'Overview',
     subtitle: 'Media library pulse',
   },
+  '/inquiries': {
+    title: 'Inquiries',
+    subtitle: 'Contact form submissions',
+  },
   '/films': {
     title: 'Films',
     subtitle: 'Socials · Promo Events',
@@ -46,6 +50,13 @@ export function AdminShell() {
           <NavLink to="/" end className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
             <OverviewIcon />
             <span className="nav-label">Overview</span>
+          </NavLink>
+          <NavLink
+            to="/inquiries"
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+          >
+            <InquiriesIcon />
+            <span className="nav-label">Inquiries</span>
           </NavLink>
           <NavLink to="/films" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
             <FilmsIcon />
@@ -102,6 +113,15 @@ function OverviewIcon() {
       <rect x="13" y="3" width="8" height="5" rx="2" stroke="currentColor" strokeWidth="1.6" />
       <rect x="13" y="10" width="8" height="11" rx="2" stroke="currentColor" strokeWidth="1.6" />
       <rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  )
+}
+
+function InquiriesIcon() {
+  return (
+    <svg className="nav-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M8 10h8M8 14h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }

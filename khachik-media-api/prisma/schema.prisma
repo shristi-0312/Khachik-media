@@ -96,3 +96,16 @@ model MediaItem {
 
   @@index([section, sortOrder])
 }
+
+/** Contact form submissions — emailed to CONTACT_TO_EMAIL and listed in admin. */
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  message   String   @default("")
+  source    String   @default("website")
+  emailId   String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AdminShell } from './components/AdminShell'
+import { InquiriesPage } from './pages/InquiriesPage'
 import { LoginPage } from './pages/LoginPage'
 import { MediaLibraryPage } from './pages/MediaLibraryPage'
 import { OverviewPage } from './pages/OverviewPage'
@@ -12,6 +13,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<AdminShell />}>
           <Route path="/" element={<OverviewPage />} />
+          <Route path="/inquiries" element={<InquiriesPage />} />
           <Route
             path="/films"
             element={

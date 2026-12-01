@@ -168,3 +168,20 @@ adminRouter.post('/uploads/presign', async (req, res) => {
     })
   }
 })
+
+adminRouter.get('/inquiries', async (_req, res) => {
+  const inquiries = await prisma.contactInquiry.findMany({
+    orderBy: { createdAt: 'desc' },
+  })
+  res.json(inquiries)
+})
+
+adminRouter.delete('/inquiries/:id', async (req, res) => {
+  const existing = await prisma.contactInquiry.findUnique({ where: { id: req.params.id } })
+  if (!existing) {
+    res.status(404).json({ error: 'Inquiry not found' })
+    return
+  }
+  await prisma.contactInquiry.delete({ where: { id: req.params.id } })
+  res.status(204).send()
+})

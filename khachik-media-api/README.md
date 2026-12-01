@@ -23,6 +23,6 @@ npm run dev        # http://localhost:4000
 | GET/POST/PATCH/DELETE | `/admin/projects` | Bearer JWT |
 | POST | `/admin/uploads/presign` | Bearer JWT |
 
-Contact form delivery uses [Resend](https://resend.com). Set `RESEND_API_KEY`, verify `khachikmedia.com` in the Resend dashboard, and keep `CONTACT_TO_EMAIL=contact@khachikmedia.com`.
+Contact form delivery uses [Resend](https://resend.com). Set `RESEND_API_KEY`, verify `khachikmedia.com` in the Resend dashboard, and keep `CONTACT_TO_EMAIL=info@khachikmedia.com`. Each submission is also stored for the admin Inquiries page.
 
 Seed creates `ADMIN_EMAIL` / `ADMIN_PASSWORD` and the eight existing portfolio projects as published.

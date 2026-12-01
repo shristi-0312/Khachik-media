@@ -67,7 +67,7 @@ git clone <your-repo-url> /opt/khachik-media
 cd /opt/khachik-media/infra
 cp .env.example .env
 # edit .env with JWT, admin password, S3, CloudFront, CORS, PUBLIC_API_URL,
-# and Resend (RESEND_API_KEY, CONTACT_TO_EMAIL=contact@khachikmedia.com)
+# and Resend (RESEND_API_KEY, CONTACT_TO_EMAIL=info@khachikmedia.com)
 docker compose up -d --build
 ```
 

@@ -64,7 +64,7 @@ export function ContactModal() {
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true">
       <div className={styles.shell}>
-        <Header />
+        <Header variant="solid" onClose={closeContact} />
         <div className={styles.card}>
           <div className={styles.left}>
             <div className={styles.leftInner}>

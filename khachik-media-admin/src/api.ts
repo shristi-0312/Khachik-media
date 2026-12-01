@@ -95,6 +95,24 @@ export function isLoggedIn() {
   return Boolean(localStorage.getItem('km_token'))
 }
 
+export type ContactInquiry = {
+  id: string
+  name: string
+  phone: string
+  message: string
+  source: string
+  emailId: string | null
+  createdAt: string
+}
+
+export async function listInquiries() {
+  return request<ContactInquiry[]>('/admin/inquiries')
+}
+
+export async function deleteInquiry(id: string) {
+  return request<void>(`/admin/inquiries/${id}`, { method: 'DELETE' })
+}
+
 export async function listMedia(section?: MediaSectionId) {
   const q = section ? `?section=${encodeURIComponent(section)}` : ''
   return request<MediaItem[]>(`/admin/media${q}`)

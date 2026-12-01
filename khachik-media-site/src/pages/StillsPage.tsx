@@ -9,8 +9,8 @@ import { preloadStillLinks, stillDisplayUrl } from '../media/cdn'
 import { stillIsWarm, warmStills } from '../media/stillCache'
 import styles from './StillsPage.module.css'
 
-/** Tile spans in a 12-col masonry (desktop composition from Figma 143:4740). */
-const TILES: { span: 1 | 2; tall?: boolean }[] = [
+/** Tile spans cycled across every still (desktop composition from Figma 143:4740). */
+const TILE_PATTERN: { span: 1 | 2; tall?: boolean }[] = [
   { span: 1, tall: true },
   { span: 2 },
   { span: 1, tall: true },
@@ -44,6 +44,18 @@ function displayKey(item: ApiMediaItem): string {
   return item.thumbUrl || stillDisplayUrl(item.url)
 }
 
+/** Fisher–Yates shuffle — new order on every visit; new uploads are included automatically. */
+function shuffleItems<T>(list: T[]): T[] {
+  const next = list.slice()
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = next[i]!
+    next[i] = next[j]!
+    next[j] = tmp
+  }
+  return next
+}
+
 export function StillsPage() {
   const [items, setItems] = useState<ApiMediaItem[]>([])
   const [ready, setReady] = useState<Record<string, true>>({})
@@ -56,7 +68,9 @@ export function StillsPage() {
       try {
         const data = await fetchMedia('stills')
         if (cancelled) return
-        const images = data.filter((i) => i.mediaType === 'image' && i.url)
+        const images = shuffleItems(
+          data.filter((i) => i.mediaType === 'image' && i.url),
+        )
         setItems(images)
 
         const keys = images.map(displayKey)
@@ -98,39 +112,37 @@ export function StillsPage() {
         </section>
 
         <section className={styles.masonry} aria-label="Still photography">
-          {TILES.map((tile, i) => {
-            const item = items.length ? items[i % items.length]! : null
-            const key = item ? displayKey(item) : null
-            const isReady = key ? Boolean(ready[key]) : false
+          {items.map((item, i) => {
+            const tile = TILE_PATTERN[i % TILE_PATTERN.length]!
+            const key = displayKey(item)
+            const isReady = Boolean(ready[key])
             const sizes =
               tile.span === 2
                 ? '(max-width: 719px) 100vw, (max-width: 1023px) 100vw, 50vw'
                 : '(max-width: 719px) 100vw, (max-width: 1023px) 50vw, 25vw'
             return (
               <div
-                key={i}
+                key={item.id || key}
                 className={`${styles.tile} ${tile.span === 2 ? styles.wide : ''} ${tile.tall ? styles.tall : ''}`}
               >
-                {item && key ? (
-                  <ResponsiveStill
-                    url={item.url}
-                    thumbUrl={item.thumbUrl}
-                    srcset={item.srcset}
-                    sizes={sizes}
-                    loading={i < 8 || isReady ? 'eager' : 'lazy'}
-                    fetchPriority={i < 2 ? 'high' : i < 4 ? 'auto' : 'low'}
-                    className={isReady ? styles.shown : styles.pending}
-                    onLoad={() => {
+                <ResponsiveStill
+                  url={item.url}
+                  thumbUrl={item.thumbUrl}
+                  srcset={item.srcset}
+                  sizes={sizes}
+                  loading={i < 8 || isReady ? 'eager' : 'lazy'}
+                  fetchPriority={i < 2 ? 'high' : i < 4 ? 'auto' : 'low'}
+                  className={isReady ? styles.shown : styles.pending}
+                  onLoad={() => {
+                    setReady((prev) => (prev[key] ? prev : { ...prev, [key]: true }))
+                  }}
+                  imgRef={(el) => {
+                    if (!el || isReady) return
+                    if (el.complete && el.naturalWidth > 0) {
                       setReady((prev) => (prev[key] ? prev : { ...prev, [key]: true }))
-                    }}
-                    imgRef={(el) => {
-                      if (!el || isReady) return
-                      if (el.complete && el.naturalWidth > 0) {
-                        setReady((prev) => (prev[key] ? prev : { ...prev, [key]: true }))
-                      }
-                    }}
-                  />
-                ) : null}
+                    }
+                  }}
+                />
               </div>
             )
           })}
