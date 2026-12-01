@@ -23,9 +23,12 @@
 .track {
   display: flex;
   align-items: center;
+  flex: none;
   width: max-content;
-  animation: marquee 120s linear infinite;
+  animation: marquee 150s linear infinite;
   will-change: transform;
+  /* translate3d keeps the long strip on the GPU — important on mobile/laptop */
+  transform: translate3d(0, 0, 0);
 }
 
 .group {
@@ -47,10 +50,11 @@
 
 @keyframes marquee {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    /* -50% of the unsized track (= one .group) for a seamless loop */
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
