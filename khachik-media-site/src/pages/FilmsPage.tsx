@@ -36,10 +36,15 @@ function resolveVideoUrl(project: Project, index: number): string {
   return `/media/small/reel-${(index % 14) + 1}.mp4`
 }
 
+/** Keep last library per category so switching tabs / revisiting does not blank the grid. */
+const filmsSession = new Map<string, Project[]>()
+
 export function FilmsPage() {
   const { projects: fallbackProjects } = useProjects()
   const [category, setCategory] = useState<Category>('short-forms')
-  const [library, setLibrary] = useState<Project[] | null>(null)
+  const [library, setLibrary] = useState<Project[] | null>(
+    () => filmsSession.get('short-forms') ?? null,
+  )
   const [active, setActive] = useState<ActiveVideo | null>(null)
 
   useEffect(() => {
@@ -47,6 +52,9 @@ export function FilmsPage() {
       setLibrary(null)
       return
     }
+    const cached = filmsSession.get(category)
+    if (cached) setLibrary(cached)
+
     let cancelled = false
     void (async () => {
       try {
@@ -58,9 +66,11 @@ export function FilmsPage() {
         }
         const items = await fetchMedia(section)
         if (cancelled) return
-        setLibrary(items.map(mediaToProject))
+        const projects = items.map(mediaToProject)
+        filmsSession.set(category, projects)
+        setLibrary(projects)
       } catch {
-        if (!cancelled) setLibrary(null)
+        if (!cancelled && !filmsSession.get(category)) setLibrary(null)
       }
     })()
     return () => {

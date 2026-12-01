@@ -11,12 +11,15 @@ import styles from './HomeGlobe.module.css'
 
 /** How long the library may take before bundled stills stand in for it. */
 const LIBRARY_TIMEOUT_MS = 3500
-/** Stills decoded as soon as the library answers, before the stage is near. */
-const EAGER_STILLS = 24
+/** Decode a modest first band; the rest load as boards enter the field. */
+const EAGER_STILLS = 10
 /** The canvas is made a screen ahead of the stage, so it is ready before it is seen… */
 const MOUNT_MARGIN = '100% 0px'
 /** …and frames and streams run only within this distance of the viewport, px. */
 const NEAR_PX = 320
+
+/** Keep the last library so leaving home and coming back does not blank the field. */
+let globeMediaSession: FieldMedia[] | null = null
 
 /**
  * Home "Labs" stage — a field of lattice lines with one still or reel per
@@ -29,7 +32,7 @@ export function HomeGlobe() {
   const rightReadout = useRef<HTMLSpanElement>(null)
 
   const [pool, setPool] = useState<MediaPool | null>(null)
-  const [media, setMedia] = useState<FieldMedia[] | null>(null)
+  const [media, setMedia] = useState<FieldMedia[] | null>(() => globeMediaSession)
   /** Has the stage ever been within a screen of the viewport (the canvas stays once made). */
   const [mounted, setMounted] = useState(false)
   /** Is it near right now, in a visible tab (frames and streams run only then). */
@@ -70,9 +73,11 @@ export function HomeGlobe() {
         fromApi = true
         // An empty or stills-less library never blanks the field.
         const hasStills = library.some((m) => m.kind === 'image')
-        setMedia(
-          hasStills ? library : [...localFallback().filter((m) => m.kind === 'image'), ...library],
-        )
+        const next = hasStills
+          ? library
+          : [...localFallback().filter((m) => m.kind === 'image'), ...library]
+        globeMediaSession = next
+        setMedia(next)
       })
       .catch(fallback)
       .finally(() => window.clearTimeout(timer))

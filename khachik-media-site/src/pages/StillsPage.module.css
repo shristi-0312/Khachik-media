@@ -56,6 +56,16 @@
   text-align: justify;
 }
 
+.loadError {
+  width: calc(100% - 2 * var(--gutter));
+  margin: 32px auto 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  color: var(--color-red);
+}
+
 .masonry {
   width: calc(100% - 2 * var(--gutter));
   margin: clamp(48px, 8vw, 120px) auto 0;

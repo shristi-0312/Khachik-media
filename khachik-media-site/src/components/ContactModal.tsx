@@ -54,8 +54,8 @@ export function ContactModal() {
       setPhone('')
       setMessage('')
       closeContact()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send')
+    } catch {
+      setError('Something went wrong. Please try again in a moment.')
     } finally {
       setSending(false)
     }

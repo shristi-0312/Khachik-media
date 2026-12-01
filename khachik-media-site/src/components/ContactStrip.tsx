@@ -8,12 +8,14 @@ export function ContactStrip() {
   const [idea, setIdea] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (sending) return
     setSending(true)
     setError('')
+    setDone(false)
     try {
       await submitContact({
         name,
@@ -24,8 +26,9 @@ export function ContactStrip() {
       setName('')
       setPhone('')
       setIdea('')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send')
+      setDone(true)
+    } catch {
+      setError('Something went wrong. Please try again in a moment.')
     } finally {
       setSending(false)
     }
@@ -72,6 +75,11 @@ export function ContactStrip() {
           <img src="/assets/btn-chevron-right.svg" alt="" width={6} height={11} />
         </span>
       </button>
+      {done ? (
+        <p className={styles.statusOk} role="status">
+          Thanks — we’ll be in touch soon.
+        </p>
+      ) : null}
       {error ? (
         <p className={styles.statusError} role="alert">
           {error}

@@ -24,8 +24,10 @@ export const config = {
   awsRegion: process.env.AWS_REGION ?? 'ap-south-1',
   s3Bucket: process.env.S3_BUCKET ?? 'khachik-media-assets',
   cloudfrontUrl: (process.env.CLOUDFRONT_URL ?? '').replace(/\/$/, ''),
-  /** Resend API key — required for contact form delivery */
+  /** Resend API key — preferred for contact form delivery */
   resendApiKey: (process.env.RESEND_API_KEY ?? '').trim(),
+  /** Free Web3Forms key — used when Resend is unset/fails (https://web3forms.com) */
+  web3formsAccessKey: (process.env.WEB3FORMS_ACCESS_KEY ?? '').trim(),
   contactToEmail: (process.env.CONTACT_TO_EMAIL ?? 'info@khachikmedia.com').trim(),
   /** Must use a Resend-verified domain (e.g. noreply@khachikmedia.com). */
   contactFromEmail: (

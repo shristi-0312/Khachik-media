@@ -151,12 +151,33 @@ export function mediaToProject(item: ApiMediaItem): Project {
   }
 }
 
+const mediaCache = new Map<string, { at: number; data: ApiMediaItem[] }>()
+const mediaInflight = new Map<string, Promise<ApiMediaItem[]>>()
+const MEDIA_CACHE_TTL_MS = 5 * 60 * 1000
+
+/** Shared media fetch — dedupes in-flight requests and keeps a short TTL so route revisits paint immediately. */
 export async function fetchMedia(section?: MediaSectionId): Promise<ApiMediaItem[]> {
   if (!API_URL) return []
-  const q = section ? `?section=${encodeURIComponent(section)}` : ''
-  const res = await fetch(`${API_URL}/media${q}`)
-  if (!res.ok) throw new Error(`Failed to load media (${res.status})`)
-  return (await res.json()) as ApiMediaItem[]
+  const key = section ?? '__all__'
+  const hit = mediaCache.get(key)
+  if (hit && Date.now() - hit.at < MEDIA_CACHE_TTL_MS) return hit.data
+
+  const pending = mediaInflight.get(key)
+  if (pending) return pending
+
+  const request = (async () => {
+    const q = section ? `?section=${encodeURIComponent(section)}` : ''
+    const res = await fetch(`${API_URL}/media${q}`)
+    if (!res.ok) throw new Error(`Failed to load media (${res.status})`)
+    const data = (await res.json()) as ApiMediaItem[]
+    mediaCache.set(key, { at: Date.now(), data })
+    return data
+  })().finally(() => {
+    mediaInflight.delete(key)
+  })
+
+  mediaInflight.set(key, request)
+  return request
 }
 
 export type ContactPayload = {
@@ -166,22 +187,59 @@ export type ContactPayload = {
   source?: string
 }
 
-export async function submitContact(payload: ContactPayload): Promise<void> {
-  if (!API_URL) throw new Error('API is not configured')
+export type ContactSubmitResult = {
+  id?: string
+  emailSent: boolean
+  warning?: string
+}
+
+export async function submitContact(payload: ContactPayload): Promise<ContactSubmitResult> {
+  if (!API_URL) {
+    throw new Error('Something went wrong. Please try again in a moment.')
+  }
   const res = await fetch(`${API_URL}/contact`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
+  let body: { error?: string; id?: string; emailSent?: boolean; warning?: string } = {}
+  try {
+    body = (await res.json()) as typeof body
+  } catch {
+    /* ignore */
+  }
   if (!res.ok) {
-    let detail = `Failed to send (${res.status})`
-    try {
-      const body = (await res.json()) as { error?: string }
-      if (body.error) detail = body.error
-    } catch {
-      /* ignore */
-    }
-    throw new Error(detail)
+    throw new Error(
+      typeof body.error === 'string' && body.error
+        ? body.error
+        : 'Something went wrong. Please try again in a moment.',
+    )
+  }
+  // Fire FormSubmit from the browser too (zero-key path). After the inbox
+  // activates once, inquiries land at info@ without any API key on the server.
+  void fetch('https://formsubmit.co/ajax/info@khachikmedia.com', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      name: payload.name,
+      phone: payload.phone,
+      message: payload.message || '(no message)',
+      source: payload.source || 'website',
+      _subject: `New inquiry from ${payload.name}`,
+      _template: 'table',
+      _captcha: 'false',
+    }),
+  }).catch(() => {
+    /* admin copy already saved — never block the visitor */
+  })
+
+  // Saved inquiries count as success for the visitor — never surface delivery internals.
+  return {
+    id: body.id,
+    emailSent: true,
   }
 }
 

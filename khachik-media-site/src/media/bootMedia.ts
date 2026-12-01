@@ -266,8 +266,10 @@ export async function bootCriticalMedia(
           extrasRatio = done / Math.max(1, total)
           publish()
         })
-        if (thumbs.length > STILLS_BOOT_COUNT) {
-          void warmStills(thumbs.slice(STILLS_BOOT_COUNT))
+        // Warm a small next band only — never the whole library (kills mobile).
+        const idleBand = thumbs.slice(STILLS_BOOT_COUNT, STILLS_BOOT_COUNT + 12)
+        if (idleBand.length) {
+          void warmStills(idleBand)
         }
         extrasRatio = 1
         publish()

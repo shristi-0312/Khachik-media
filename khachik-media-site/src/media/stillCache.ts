@@ -4,6 +4,20 @@
  */
 const warm = new Map<string, HTMLImageElement>()
 
+/** Record a browser-decoded image so revisits can paint without a blank frame. */
+export function markStillWarm(url: string, el?: HTMLImageElement | null) {
+  if (!url) return
+  if (el && el.complete && el.naturalWidth > 0) {
+    warm.set(url, el)
+    return
+  }
+  if (stillIsWarm(url)) return
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = url
+  warm.set(url, img)
+}
+
 export function warmStill(url: string): Promise<void> {
   if (!url) return Promise.resolve()
   const existing = warm.get(url)
@@ -27,6 +41,7 @@ export function warmStill(url: string): Promise<void> {
 export async function warmStills(
   urls: string[],
   onProgress?: (done: number, total: number) => void,
+  concurrency = 6,
 ): Promise<void> {
   const list = urls.filter(Boolean)
   if (!list.length) {
@@ -34,13 +49,18 @@ export async function warmStills(
     return
   }
   let done = 0
-  await Promise.all(
-    list.map(async (url) => {
+  let cursor = 0
+  const workers = Array.from({ length: Math.min(concurrency, list.length) }, async () => {
+    while (cursor < list.length) {
+      const index = cursor
+      cursor += 1
+      const url = list[index]!
       await warmStill(url)
       done += 1
       onProgress?.(done, list.length)
-    }),
-  )
+    }
+  })
+  await Promise.all(workers)
 }
 
 export function stillIsWarm(url: string): boolean {

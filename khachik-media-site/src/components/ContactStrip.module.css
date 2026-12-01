@@ -92,6 +92,16 @@
   transform: scaleY(-1) rotate(180deg);
 }
 
+.statusOk {
+  flex: 1 1 100%;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-black);
+  text-transform: uppercase;
+}
+
 .statusError {
   flex: 1 1 100%;
   margin: 0;
