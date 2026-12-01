@@ -1,15 +1,15 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { Artboard } from '../components/Artboard'
 import { ContactStrip } from '../components/ContactStrip'
 import { Footer } from '../components/Footer'
 import { GlobeScrollStage } from '../components/GlobeScrollStage'
 import { Header } from '../components/Header'
+import { HeroLoopVideo } from '../components/HeroLoopVideo'
 import { LogoMarquee } from '../components/LogoMarquee'
 import { Wordmark } from '../components/Wordmark'
 import { ABOUT_BODY, ABOUT_HEADLINE } from '../data/content'
 import { useBasePath } from '../hooks/useBasePath'
-import { HERO_CDN_URL, HERO_FALLBACK_URL, HERO_POSTER_URL } from '../media/cdn'
 import styles from './HomePage.module.css'
 
 const HomeGlobe = lazy(() =>
@@ -18,56 +18,13 @@ const HomeGlobe = lazy(() =>
 
 export function HomePage() {
   const base = useBasePath()
-  const heroRef = useRef<HTMLVideoElement>(null)
-
-  // After the loader warms the CDN cache, ensure the visible hero starts cleanly.
-  useEffect(() => {
-    const video = heroRef.current
-    if (!video) return
-    video.muted = true
-    const tryPlay = () => {
-      if (video.paused) {
-        void video.play().catch(() => {})
-      }
-    }
-    tryPlay()
-    video.addEventListener('canplay', tryPlay)
-    video.addEventListener('loadeddata', tryPlay)
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        tryPlay()
-      }
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('km-loader-done', tryPlay)
-    return () => {
-      video.removeEventListener('canplay', tryPlay)
-      video.removeEventListener('loadeddata', tryPlay)
-      document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('km-loader-done', tryPlay)
-    }
-  }, [])
 
   return (
     <Artboard>
       <div className={styles.page}>
         <Header />
         <section className={styles.hero}>
-          <video
-            ref={heroRef}
-            className={styles.heroVideo}
-            data-boot-video="hero"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            poster={HERO_POSTER_URL}
-            aria-hidden="true"
-          >
-            <source src={HERO_CDN_URL} type="video/mp4" />
-            <source src={HERO_FALLBACK_URL} type="video/mp4" />
-          </video>
+          <HeroLoopVideo className={styles.heroVideo} boot />
           <Wordmark className={styles.wordmark} />
           <div className={styles.scrollCue}>
             <p className={styles.scrollLabel}>Scroll down</p>

@@ -4,6 +4,7 @@ import { Artboard } from '../components/Artboard'
 import { ContactStrip } from '../components/ContactStrip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
+import { HeroLoopVideo } from '../components/HeroLoopVideo'
 import { ProjectCard } from '../components/ProjectCard'
 import { VideoOverlay } from '../components/VideoOverlay'
 import { Wordmark } from '../components/Wordmark'
@@ -103,6 +104,7 @@ export function FilmsPage() {
       <div className={styles.page}>
         <Header active="films" />
         <section className={styles.hero}>
+          <HeroLoopVideo className={styles.heroVideo} />
           <Wordmark className={styles.wordmark} />
           <div className={styles.heroCopy}>
             <p className={styles.kicker}>Work</p>

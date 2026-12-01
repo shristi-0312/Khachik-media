@@ -58,7 +58,7 @@
 }
 
 .red .fill {
-  background: var(--color-red);
+  background: #000;
 }
 
 .frameHover .fill {

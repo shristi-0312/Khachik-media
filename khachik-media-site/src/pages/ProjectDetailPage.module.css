@@ -9,7 +9,7 @@
   position: relative;
   width: 100%;
   height: clamp(420px, 70vh, 827px);
-  background: var(--color-red);
+  background: #000;
   overflow: hidden;
 }
 
@@ -152,7 +152,7 @@
 
 .media {
   position: relative;
-  background: var(--color-red);
+  background: #000;
   overflow: hidden;
 }
 
@@ -187,7 +187,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 463 / 700;
-  background: var(--color-red);
+  background: #000;
   overflow: hidden;
 }
 

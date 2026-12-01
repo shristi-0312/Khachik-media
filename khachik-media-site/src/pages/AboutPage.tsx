@@ -5,6 +5,7 @@ import { Artboard } from '../components/Artboard'
 import { ContactStrip } from '../components/ContactStrip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
+import { HeroLoopVideo } from '../components/HeroLoopVideo'
 import { ProjectCard } from '../components/ProjectCard'
 import { VideoOverlay } from '../components/VideoOverlay'
 import { Wordmark } from '../components/Wordmark'
@@ -22,7 +23,6 @@ import { videoPosterUrl } from '../media/cdn'
 import styles from './AboutPage.module.css'
 
 const WORK_COVERS = ['/media/hq/h1.mp4', '/media/hq/h2.mp4'] as const
-const FEATURED_SLOTS = 6
 
 type ActiveVideo = {
   project: Project
@@ -45,13 +45,9 @@ function FeaturedTile({
   item,
   onOpenVideo,
 }: {
-  item: ApiMediaItem | null
+  item: ApiMediaItem
   onOpenVideo: (item: ApiMediaItem) => void
 }) {
-  if (!item) {
-    return <div className={styles.mediaRed} aria-hidden="true" />
-  }
-
   const isVideo = item.mediaType === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(item.url)
 
   if (isVideo) {
@@ -122,12 +118,6 @@ export function AboutPage() {
     coverType: project.coverUrl ? project.coverType : ('video' as const),
   }))
 
-  const tiles: Array<ApiMediaItem | null> = Array.from({ length: FEATURED_SLOTS }, (_, i) => {
-    return featured[i] ?? null
-  })
-  // If more than 6 uploads, show them all in the same 2-col grid.
-  const gridItems = featured.length > FEATURED_SLOTS ? featured : tiles
-
   function openFeaturedVideo(item: ApiMediaItem) {
     setActive({
       project: mediaToProject(item),
@@ -141,6 +131,7 @@ export function AboutPage() {
         <Header active="about" />
 
         <section className={styles.hero}>
+          <HeroLoopVideo className={styles.heroVideo} />
           <Wordmark className={styles.wordmark} />
           <div className={styles.heroCopy}>
             <p className={styles.kicker}>About us</p>
@@ -162,15 +153,17 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section className={styles.mediaGrid} aria-label="Featured media">
-          {gridItems.map((item, i) => (
-            <FeaturedTile
-              key={item?.id ?? `empty-${i}`}
-              item={item}
-              onOpenVideo={openFeaturedVideo}
-            />
-          ))}
-        </section>
+        {featured.length ? (
+          <section className={styles.mediaGrid} aria-label="Featured media">
+            {featured.map((item) => (
+              <FeaturedTile
+                key={item.id}
+                item={item}
+                onOpenVideo={openFeaturedVideo}
+              />
+            ))}
+          </section>
+        ) : null}
 
         <section className={styles.copyBand} aria-label="We really love">
           <div className={styles.copyLeft}>

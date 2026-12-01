@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Artboard } from '../components/Artboard'
 import { Footer } from '../components/Footer'
+import { HeroLoopVideo } from '../components/HeroLoopVideo'
 import { useProjects } from '../context/ProjectsContext'
 import type { GalleryItem, MediaType } from '../data/content'
 import { useBasePath } from '../hooks/useBasePath'
@@ -108,8 +109,10 @@ export function ProjectDetailPage() {
               mediaType={project.heroType}
               className={styles.fillVideo}
             />
-          ) : null}
-          {showHeroMedia ? <div className={styles.heroScrim} aria-hidden="true" /> : null}
+          ) : (
+            <HeroLoopVideo className={styles.fillVideo} />
+          )}
+          <div className={styles.heroScrim} aria-hidden="true" />
           <Link to={`${base}/films`} className={styles.back}>
             <img src="/assets/chevron-left-white.svg" alt="" width={6} height={11} />
             <span>Back</span>
