@@ -1,7 +1,7 @@
 .frame {
   position: relative;
   width: 100%;
-  height: clamp(140px, 18vw, 200px);
+  height: clamp(180px, 22vw, 260px);
   background: rgba(0, 0, 0, 0.02);
   border: 1px solid rgba(0, 0, 0, 0.08);
   overflow: visible;
@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   width: max-content;
-  animation: marquee 60s linear infinite;
+  animation: marquee 120s linear infinite;
   will-change: transform;
 }
 
@@ -37,7 +37,7 @@
 .strip {
   display: block;
   flex: none;
-  height: clamp(38px, 4.2vw, 60px);
+  height: clamp(64px, 7vw, 100px);
   width: auto;
   padding-right: clamp(48px, 5vw, 70px);
   box-sizing: content-box;

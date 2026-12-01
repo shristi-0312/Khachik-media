@@ -39,7 +39,7 @@ export function ContactStrip() {
           className={styles.input}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Vala Dhruvraj Sinh"
+          placeholder="John Cena"
           required
           disabled={sending}
         />
@@ -50,7 +50,7 @@ export function ContactStrip() {
           className={`${styles.input} ${styles.inputPhone}`}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="6352878787"
+          placeholder="6969696969"
           required
           disabled={sending}
         />
