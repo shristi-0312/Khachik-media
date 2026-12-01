@@ -19,10 +19,12 @@ import {
 import { useBasePath } from '../hooks/useBasePath'
 import { ResponsiveStill } from '../components/ResponsiveStill'
 import { VideoCover } from '../components/VideoCover'
-import { videoPosterUrl } from '../media/cdn'
+import { HERO_CDN_URL, HERO_POSTER_URL, videoPosterUrl } from '../media/cdn'
 import styles from './AboutPage.module.css'
 
 const WORK_COVERS = ['/media/hq/h1.mp4', '/media/hq/h2.mp4'] as const
+/** Figma about media band — keep the 2×3 grid even before uploads land. */
+const FEATURED_SLOTS = 6
 
 type ActiveVideo = {
   project: Project
@@ -45,9 +47,23 @@ function FeaturedTile({
   item,
   onOpenVideo,
 }: {
-  item: ApiMediaItem
+  item: ApiMediaItem | null
   onOpenVideo: (item: ApiMediaItem) => void
 }) {
+  // Empty slot: same home reel (poster idle) so the Figma grid never collapses to red/blank.
+  if (!item) {
+    return (
+      <div className={styles.mediaTile} aria-hidden="true">
+        <VideoCover
+          videoUrl={HERO_CDN_URL}
+          posterUrl={HERO_POSTER_URL}
+          className={styles.mediaAsset}
+          playing={false}
+        />
+      </div>
+    )
+  }
+
   const isVideo = item.mediaType === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(item.url)
 
   if (isVideo) {
@@ -153,17 +169,18 @@ export function AboutPage() {
           </div>
         </section>
 
-        {featured.length ? (
-          <section className={styles.mediaGrid} aria-label="Featured media">
-            {featured.map((item) => (
-              <FeaturedTile
-                key={item.id}
-                item={item}
-                onOpenVideo={openFeaturedVideo}
-              />
-            ))}
-          </section>
-        ) : null}
+        <section className={styles.mediaGrid} aria-label="Featured media">
+          {(featured.length > FEATURED_SLOTS
+            ? featured
+            : Array.from({ length: FEATURED_SLOTS }, (_, i) => featured[i] ?? null)
+          ).map((item, i) => (
+            <FeaturedTile
+              key={item?.id ?? `slot-${i}`}
+              item={item}
+              onOpenVideo={openFeaturedVideo}
+            />
+          ))}
+        </section>
 
         <section className={styles.copyBand} aria-label="We really love">
           <div className={styles.copyLeft}>
